@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: llm-relay-server
+  profiles:
+    active: dev
+
