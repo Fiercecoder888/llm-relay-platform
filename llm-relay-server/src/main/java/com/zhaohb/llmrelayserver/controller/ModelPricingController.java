@@ -31,6 +31,7 @@ public class ModelPricingController {
         if (pricing == null) {
             pricing = new ModelPricing();
             pricing.setModel(request.getModel());
+            pricing.setProvider(request.getProvider() != null ? request.getProvider() : "Other");
             pricing.setCurrency("USD");
             pricing.setStatus(1);
             pricing.setInputPricePer1k(request.getInputPricePer1k());

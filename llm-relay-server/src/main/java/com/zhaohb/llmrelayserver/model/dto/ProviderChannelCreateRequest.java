@@ -13,5 +13,6 @@ public class ProviderChannelCreateRequest {
     private String upstreamApiKey;
     @NotBlank
     private String defaultModel;
+    private Integer priority = 100;
 }
 

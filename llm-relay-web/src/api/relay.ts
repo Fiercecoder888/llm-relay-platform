@@ -33,6 +33,12 @@ export async function getApiKeyPolicy(id: number) {
   return data
 }
 
+export async function getApiKeyStats(id: number, days = 30) {
+  const { data } = await http.get<ApiResp<{ totalRequests: number; successRequests: number; successRate: number; totalCost: number; totalTokens: number; avgLatencyMs: number }>>(
+    `/apikeys/${id}/stats`, { params: { days } })
+  return data
+}
+
 export async function updateApiKeyPolicy(id: number, payload: { dailyLimit: number; monthlyLimit: number; rpmLimit: number }) {
   const { data } = await http.put<ApiResp<void>>(`/apikeys/${id}/policy`, payload)
   return data
@@ -52,13 +58,23 @@ export async function listChannels() {
   return data
 }
 
-export async function createChannel(payload: { name: string; baseUrl: string; upstreamApiKey: string; defaultModel: string }) {
+export async function createChannel(payload: { name: string; baseUrl: string; upstreamApiKey: string; defaultModel: string; priority?: number }) {
   const { data } = await http.post<ApiResp<any>>('/admin/channels', payload)
   return data
 }
 
 export async function disableChannel(id: number) {
   const { data } = await http.patch<ApiResp<void>>(`/admin/channels/${id}/disable`)
+  return data
+}
+
+export async function enableChannel(id: number) {
+  const { data } = await http.patch<ApiResp<void>>(`/admin/channels/${id}/enable`)
+  return data
+}
+
+export async function testChannel(id: number) {
+  const { data } = await http.post<ApiResp<{ ok: boolean; models?: any[]; error?: string }>>(`/admin/channels/${id}/test`)
   return data
 }
 
@@ -155,5 +171,29 @@ export async function adminUserStats(userId: number, days = 30) {
     `/admin/users/${userId}/stats`,
     { params: { days } },
   )
+  return data
+}
+
+export async function getMyLedger(current = 1, size = 20) {
+  const { data } = await http.get<ApiResp<PageResp<{
+    id: number; changeType: string; amount: number; balanceBefore: number; balanceAfter: number;
+    referenceType: string; referenceId: string; note: string; createdAt: string
+  }>>>('/me/ledger', { params: { current, size } })
+  return data
+}
+
+export async function adminUserLedger(userId: number, current = 1, size = 20) {
+  const { data } = await http.get<ApiResp<PageResp<{
+    id: number; changeType: string; amount: number; balanceBefore: number; balanceAfter: number;
+    referenceType: string; referenceId: string; note: string; createdAt: string
+  }>>>(`/admin/users/${userId}/ledger`, { params: { current, size } })
+  return data
+}
+
+export async function getModelCatalog(provider?: string) {
+  const params = provider ? { provider } : {}
+  const { data } = await http.get<ApiResp<Array<{
+    id: number; model: string; provider: string; inputPricePer1k: number; outputPricePer1k: number; currency: string
+  }>>>('/me/models', { params })
   return data
 }

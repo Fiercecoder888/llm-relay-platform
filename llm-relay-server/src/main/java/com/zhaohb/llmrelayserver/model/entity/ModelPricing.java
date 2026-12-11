@@ -14,6 +14,7 @@ public class ModelPricing extends BaseEntity {
     @TableId
     private Long id;
     private String model;
+    private String provider;
     private BigDecimal inputPricePer1k;
     private BigDecimal outputPricePer1k;
     private String currency;

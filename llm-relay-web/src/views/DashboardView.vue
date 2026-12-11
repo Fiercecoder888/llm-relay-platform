@@ -1,46 +1,46 @@
 <template>
   <div class="grid">
     <section class="card">
-      <h2>Account Balance</h2>
+      <h2>{{ $t('dashboard.balance') }}</h2>
       <p class="big">{{ balance }} {{ currency }}</p>
     </section>
     <section class="card">
-      <h2>Create API Key</h2>
+      <h2>{{ $t('dashboard.create_key') }}</h2>
       <form class="row" @submit.prevent="onCreate">
-        <input v-model="keyName" placeholder="e.g. web-prod" />
-        <button>Create</button>
+        <input v-model="keyName" :placeholder="$t('dashboard.key_name')" />
+        <button>{{ $t('dashboard.create') }}</button>
       </form>
       <p v-if="createdKey" class="tip">
-        New key (shown once): {{ createdKey }}
-        <button class="ghost-btn" @click="copyCreatedKey">Copy</button>
+        {{ $t('dashboard.new_key') }} {{ createdKey }}
+        <button class="ghost-btn" @click="copyCreatedKey">{{ $t('dashboard.copy') }}</button>
       </p>
     </section>
   </div>
 
   <section class="card">
-    <h2>API Key Policy</h2>
+    <h2>{{ $t('dashboard.policy') }}</h2>
     <div class="toolbar">
       <select v-model.number="selectedKeyId" @change="loadPolicy">
-        <option :value="0">Select API Key</option>
+        <option :value="0">{{ $t('dashboard.select_key') }}</option>
         <option v-for="k in keys" :key="k.id" :value="k.id">{{ k.name }} ({{ k.id }})</option>
       </select>
-      <input v-model.number="policy.dailyLimit" type="number" min="1" placeholder="Daily limit" />
-      <input v-model.number="policy.monthlyLimit" type="number" min="1" placeholder="Monthly limit" />
-      <input v-model.number="policy.rpmLimit" type="number" min="1" placeholder="RPM limit" />
-      <button @click="savePolicy">Save Policy</button>
+      <input v-model.number="policy.dailyLimit" type="number" min="1" :placeholder="$t('dashboard.daily_limit')" />
+      <input v-model.number="policy.monthlyLimit" type="number" min="1" :placeholder="$t('dashboard.monthly_limit')" />
+      <input v-model.number="policy.rpmLimit" type="number" min="1" :placeholder="$t('dashboard.rpm_limit')" />
+      <button @click="savePolicy">{{ $t('dashboard.save_policy') }}</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>API Key List</h2>
+    <h2>{{ $t('dashboard.key_list') }}</h2>
     <table>
       <thead>
         <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Prefix</th>
-          <th>Status</th>
-          <th>Action</th>
+          <th>{{ $t('keys.id') }}</th>
+          <th>{{ $t('keys.name_col') }}</th>
+          <th>{{ $t('keys.prefix') }}</th>
+          <th>{{ $t('keys.status') }}</th>
+          <th>{{ $t('keys.action') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -48,9 +48,9 @@
           <td>{{ k.id }}</td>
           <td>{{ k.name }}</td>
           <td>{{ k.keyPrefix }}</td>
-          <td>{{ k.status === 1 ? 'Enabled' : 'Disabled' }}</td>
+          <td>{{ k.status === 1 ? $t('keys.enabled') : $t('keys.disabled') }}</td>
           <td>
-            <button v-if="k.status === 1" class="danger-btn" @click="onDisable(k.id)">Disable</button>
+            <button v-if="k.status === 1" class="danger-btn" @click="onDisable(k.id)">{{ $t('keys.disable') }}</button>
           </td>
         </tr>
       </tbody>
@@ -61,6 +61,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { createApiKey, disableApiKey, getAccount, getApiKeyPolicy, listApiKeys, updateApiKeyPolicy } from '../api/relay'
+import { i18n } from '../stores/i18n'
 
 const balance = ref('0.000000')
 const currency = ref('USD')
@@ -69,6 +70,8 @@ const keyName = ref('')
 const createdKey = ref('')
 const selectedKeyId = ref(0)
 const policy = ref({ dailyLimit: 1000, monthlyLimit: 30000, rpmLimit: 60 })
+
+function $t(key: string) { return i18n.t(key) }
 
 async function load() {
   const [acc, list] = await Promise.all([getAccount(), listApiKeys()])

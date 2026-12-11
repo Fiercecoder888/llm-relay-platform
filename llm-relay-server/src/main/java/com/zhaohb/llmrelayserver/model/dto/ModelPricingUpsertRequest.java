@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 public class ModelPricingUpsertRequest {
     @NotBlank
     private String model;
+    private String provider;
     @NotNull
     private BigDecimal inputPricePer1k;
     @NotNull

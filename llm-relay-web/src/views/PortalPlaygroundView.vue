@@ -1,15 +1,15 @@
 <template>
   <section class="card">
-    <h2>Portal Playground</h2>
+    <h2>{{ $t('pg.title') }}</h2>
     <div class="form">
-      <input v-model="model" placeholder="Model, e.g. gpt-4o-mini" />
-      <textarea v-model="prompt" rows="6" placeholder="Type your prompt"></textarea>
-      <button :disabled="loading" @click="run">{{ loading ? 'Sending...' : 'Send' }}</button>
+      <input v-model="model" :placeholder="$t('pg.model')" />
+      <textarea v-model="prompt" rows="6" :placeholder="$t('pg.prompt')"></textarea>
+      <button :disabled="loading" @click="run">{{ loading ? $t('pg.sending') : $t('pg.send') }}</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>Response</h2>
+    <h2>{{ $t('pg.response') }}</h2>
     <pre>{{ result }}</pre>
   </section>
 </template>
@@ -17,11 +17,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { chatCompletions } from '../api/relay'
+import { i18n } from '../stores/i18n'
 
 const model = ref('gpt-4o-mini')
 const prompt = ref('Give me one sentence to verify relay is working.')
 const result = ref('')
 const loading = ref(false)
+
+function $t(key: string) { return i18n.t(key) }
 
 async function run() {
   loading.value = true
@@ -35,4 +38,3 @@ async function run() {
   }
 }
 </script>
-

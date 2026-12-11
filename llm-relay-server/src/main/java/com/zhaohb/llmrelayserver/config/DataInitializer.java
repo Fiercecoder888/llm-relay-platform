@@ -37,16 +37,67 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void ensureDefaultPricing() {
-        if (modelPricingService.getActivePricing("gpt-4o-mini") != null) {
-            return;
+        // provider, model, input/output price per 1K tokens in USD
+        String[][] models = {
+            // OpenAI
+            {"OpenAI",   "gpt-4o",              "0.00250", "0.01000"},
+            {"OpenAI",   "gpt-4o-mini",         "0.00015", "0.00060"},
+            {"OpenAI",   "gpt-4-turbo",         "0.01000", "0.03000"},
+            {"OpenAI",   "gpt-4",               "0.03000", "0.06000"},
+            {"OpenAI",   "gpt-3.5-turbo",       "0.00050", "0.00150"},
+            {"OpenAI",   "gpt-3.5-turbo-0125",  "0.00050", "0.00150"},
+            {"OpenAI",   "o1",                  "0.01500", "0.06000"},
+            {"OpenAI",   "o1-mini",             "0.00300", "0.01200"},
+            {"OpenAI",   "o3-mini",             "0.00110", "0.00440"},
+            {"OpenAI",   "o4-mini",             "0.00110", "0.00440"},
+            // Anthropic
+            {"Anthropic","claude-4-opus",       "0.01500", "0.07500"},
+            {"Anthropic","claude-4-sonnet",     "0.00300", "0.01500"},
+            {"Anthropic","claude-3.5-sonnet",   "0.00300", "0.01500"},
+            {"Anthropic","claude-3.5-haiku",    "0.00080", "0.00400"},
+            {"Anthropic","claude-3-opus",       "0.01500", "0.07500"},
+            {"Anthropic","claude-3-sonnet",     "0.00300", "0.01500"},
+            {"Anthropic","claude-3-haiku",      "0.00025", "0.00125"},
+            // Google
+            {"Google",   "gemini-2.5-pro",      "0.00125", "0.01000"},
+            {"Google",   "gemini-2.5-flash",    "0.00015", "0.00060"},
+            {"Google",   "gemini-2.0-flash",    "0.00010", "0.00040"},
+            {"Google",   "gemini-1.5-pro",      "0.00125", "0.00500"},
+            {"Google",   "gemini-1.5-flash",    "0.00008", "0.00030"},
+            // DeepSeek
+            {"DeepSeek", "deepseek-chat",       "0.00027", "0.00110"},
+            {"DeepSeek", "deepseek-reasoner",   "0.00055", "0.00219"},
+            {"DeepSeek", "deepseek-v3",         "0.00027", "0.00110"},
+            {"DeepSeek", "deepseek-r1",         "0.00055", "0.00219"},
+            // Qwen
+            {"Qwen",     "qwen-max",            "0.00200", "0.00600"},
+            {"Qwen",     "qwen-plus",           "0.00080", "0.00200"},
+            {"Qwen",     "qwen-turbo",          "0.00030", "0.00060"},
+            {"Qwen",     "qwen2.5-72b",         "0.00060", "0.00200"},
+            {"Qwen",     "qwen2.5-7b",          "0.00020", "0.00060"},
+            // Llama
+            {"Meta",     "llama-3.1-405b",      "0.00200", "0.00600"},
+            {"Meta",     "llama-3.1-70b",       "0.00059", "0.00079"},
+            {"Meta",     "llama-3.1-8b",        "0.00006", "0.00006"},
+            // Mistral
+            {"Mistral",  "mistral-large",       "0.00200", "0.00600"},
+            {"Mistral",  "mistral-medium",      "0.00085", "0.00255"},
+            {"Mistral",  "mistral-small",       "0.00020", "0.00060"},
+        };
+
+        for (String[] m : models) {
+            if (modelPricingService.getActivePricing(m[1]) != null) {
+                continue;
+            }
+            ModelPricing pricing = new ModelPricing();
+            pricing.setProvider(m[0]);
+            pricing.setModel(m[1]);
+            pricing.setInputPricePer1k(new BigDecimal(m[2]));
+            pricing.setOutputPricePer1k(new BigDecimal(m[3]));
+            pricing.setCurrency("USD");
+            pricing.setStatus(1);
+            modelPricingService.save(pricing);
         }
-        ModelPricing pricing = new ModelPricing();
-        pricing.setModel("gpt-4o-mini");
-        pricing.setInputPricePer1k(new BigDecimal("0.00015"));
-        pricing.setOutputPricePer1k(new BigDecimal("0.00060"));
-        pricing.setCurrency("USD");
-        pricing.setStatus(1);
-        modelPricingService.save(pricing);
     }
 
     private SysRole ensureAdminRole() {

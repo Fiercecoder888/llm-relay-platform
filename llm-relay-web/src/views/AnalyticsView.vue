@@ -1,28 +1,28 @@
 <template>
   <section class="card">
     <div class="row">
-      <h2>Analytics</h2>
+      <h2>{{ $t('analytics.title') }}</h2>
       <select v-model.number="days" @change="load">
-        <option :value="7">Last 7 days</option>
-        <option :value="14">Last 14 days</option>
-        <option :value="30">Last 30 days</option>
+        <option :value="7">{{ $t('analytics.last7') }}</option>
+        <option :value="14">{{ $t('analytics.last14') }}</option>
+        <option :value="30">{{ $t('analytics.last30') }}</option>
       </select>
     </div>
     <div class="stats">
-      <div><span>Total Requests</span><strong>{{ overview.totalRequests }}</strong></div>
-      <div><span>Success Requests</span><strong>{{ overview.successRequests }}</strong></div>
-      <div><span>Success Rate</span><strong>{{ (overview.successRate * 100).toFixed(2) }}%</strong></div>
-      <div><span>Total Cost</span><strong>{{ Number(overview.totalCost || 0).toFixed(6) }}</strong></div>
-      <div><span>Total Tokens</span><strong>{{ overview.totalTokens }}</strong></div>
+      <div><span>{{ $t('analytics.total_requests') }}</span><strong>{{ overview.totalRequests }}</strong></div>
+      <div><span>{{ $t('analytics.success_requests') }}</span><strong>{{ overview.successRequests }}</strong></div>
+      <div><span>{{ $t('successRate') }}</span><strong>{{ (overview.successRate * 100).toFixed(2) }}%</strong></div>
+      <div><span>{{ $t('totalCost') }}</span><strong>{{ Number(overview.totalCost || 0).toFixed(6) }}</strong></div>
+      <div><span>Tokens</span><strong>{{ overview.totalTokens }}</strong></div>
       <div><span>Avg Latency</span><strong>{{ overview.avgLatencyMs }} ms</strong></div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Daily Trend</h2>
+    <h2>{{ $t('analytics.daily_trend') }}</h2>
     <table>
       <thead>
-        <tr><th>Day</th><th>Requests</th><th>Success</th><th>Cost</th><th>Tokens</th></tr>
+        <tr><th>{{ $t('analytics.day') }}</th><th>{{ $t('analytics.requests') }}</th><th>{{ $t('analytics.success') }}</th><th>{{ $t('totalCost') }}</th><th>Tokens</th></tr>
       </thead>
       <tbody>
         <tr v-for="d in daily" :key="d.day">
@@ -37,10 +37,10 @@
   </section>
 
   <section class="card">
-    <h2>Top Models</h2>
+    <h2>{{ $t('analytics.top_models') }}</h2>
     <table>
       <thead>
-        <tr><th>Model</th><th>Requests</th><th>Success</th><th>Cost</th><th>Tokens</th></tr>
+        <tr><th>{{ $t('analytics.model') }}</th><th>{{ $t('analytics.requests') }}</th><th>{{ $t('analytics.success') }}</th><th>{{ $t('totalCost') }}</th><th>Tokens</th></tr>
       </thead>
       <tbody>
         <tr v-for="m in models" :key="m.model">
@@ -58,6 +58,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { getMetricsDaily, getMetricsModels, getMetricsOverview } from '../api/relay'
+import { i18n } from '../stores/i18n'
 
 const days = ref(7)
 const overview = reactive({
@@ -70,6 +71,8 @@ const overview = reactive({
 })
 const daily = ref<any[]>([])
 const models = ref<any[]>([])
+
+function $t(key: string) { return i18n.t(key) }
 
 async function load() {
   const [ov, d, m] = await Promise.all([
@@ -84,4 +87,3 @@ async function load() {
 
 onMounted(load)
 </script>
-

@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS provider_channel (
     upstream_api_key VARCHAR(255) NOT NULL,
     default_model VARCHAR(128) NOT NULL,
     status TINYINT NOT NULL DEFAULT 1,
+    priority INT NOT NULL DEFAULT 100,
+    last_health_at DATETIME,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
     deleted TINYINT NOT NULL DEFAULT 0
@@ -82,8 +84,9 @@ CREATE TABLE IF NOT EXISTS request_log (
 CREATE TABLE IF NOT EXISTS model_pricing (
     id BIGINT PRIMARY KEY,
     model VARCHAR(128) NOT NULL UNIQUE,
-    input_price_per_1k DECIMAL(18,6) NOT NULL,
-    output_price_per_1k DECIMAL(18,6) NOT NULL,
+    provider VARCHAR(32) NOT NULL DEFAULT 'Other',
+    input_price_per1k DECIMAL(18,6) NOT NULL,
+    output_price_per1k DECIMAL(18,6) NOT NULL,
     currency VARCHAR(16) NOT NULL DEFAULT 'USD',
     status TINYINT NOT NULL DEFAULT 1,
     created_at DATETIME NOT NULL,

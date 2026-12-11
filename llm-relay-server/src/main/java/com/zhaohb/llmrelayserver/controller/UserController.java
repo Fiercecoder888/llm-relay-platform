@@ -9,6 +9,7 @@ import com.zhaohb.llmrelayserver.mapper.SysUserRoleMapper;
 import com.zhaohb.llmrelayserver.model.dto.AdminAdjustBalanceRequest;
 import com.zhaohb.llmrelayserver.model.dto.AdminCreateUserRequest;
 import com.zhaohb.llmrelayserver.model.entity.AccountLedger;
+import com.zhaohb.llmrelayserver.model.entity.ApiKey;
 import com.zhaohb.llmrelayserver.model.entity.RequestLog;
 import com.zhaohb.llmrelayserver.model.entity.SysRole;
 import com.zhaohb.llmrelayserver.model.entity.SysUser;
@@ -17,6 +18,7 @@ import com.zhaohb.llmrelayserver.model.entity.UserAccount;
 import com.zhaohb.llmrelayserver.model.vo.AdminUserVO;
 import com.zhaohb.llmrelayserver.model.vo.UserUsageStatsVO;
 import com.zhaohb.llmrelayserver.service.AccountLedgerService;
+import com.zhaohb.llmrelayserver.service.ApiKeyService;
 import com.zhaohb.llmrelayserver.service.RequestLogService;
 import com.zhaohb.llmrelayserver.service.SysUserService;
 import com.zhaohb.llmrelayserver.service.UserAccountService;
@@ -30,6 +32,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin/users")
@@ -39,6 +42,7 @@ public class UserController {
     private final UserAccountService userAccountService;
     private final AccountLedgerService accountLedgerService;
     private final RequestLogService requestLogService;
+    private final ApiKeyService apiKeyService;
     private final PasswordEncoder passwordEncoder;
     private final SysRoleMapper sysRoleMapper;
     private final SysUserRoleMapper sysUserRoleMapper;
@@ -103,6 +107,32 @@ public class UserController {
     ) {
         if (sysUserService.getById(id) == null) throw new BizException(404, "用户不存在");
         return ApiResponse.success(accountLedgerService.pageByUser(id, current, size));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Map<String, Object>> detail(@PathVariable Long id) {
+        SysUser user = sysUserService.getById(id);
+        if (user == null) throw new BizException(404, "用户不存在");
+        UserAccount account = userAccountService.ensureAccount(id);
+        return ApiResponse.success(Map.of(
+                "id", user.getId(),
+                "username", user.getUsername(),
+                "nickname", user.getNickname(),
+                "status", user.getStatus(),
+                "balance", account.getBalance(),
+                "currency", account.getCurrency(),
+                "createdAt", user.getCreatedAt()
+        ));
+    }
+
+    @GetMapping("/{id}/keys")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<List<ApiKey>> keys(@PathVariable Long id) {
+        if (sysUserService.getById(id) == null) throw new BizException(404, "用户不存在");
+        List<ApiKey> list = apiKeyService.listByUserId(id);
+        list.forEach(k -> k.setKeyHash(null));
+        return ApiResponse.success(list);
     }
 
     private void bindUserRole(Long userId) {
